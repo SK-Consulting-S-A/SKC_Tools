@@ -29,24 +29,104 @@ BCQuality is bundled and validated offline; live upstream refresh is opt-in thro
 
 PAT: [Azure DevOps → User settings → Personal access tokens](https://dev.azure.com) — scope **Marketplace (Manage)**.
 
-### Icon quota: Marketplace updates blocked until about August 2027
+### Known issue: Marketplace updates blocked by the icon quota
 
-Since October 2026 the Marketplace ([microsoft/vsmarketplace#2216](https://github.com/microsoft/vsmarketplace/discussions/2216))
-rejects icons over 1 MB or 1024 × 1024, and allows only 3 icon changes per rolling year.
-Re-uploading the same icon does not count as a change.
+**Status (29 November 2026):** blocked. The Marketplace listing is stuck at **3.3.1**. Version
+3.4.0 and later ship as a `.vsix` on [GitHub releases](https://github.com/SK-Consulting-S-A/skc-bc-vscode-tools/releases).
+Unless Microsoft lifts the block, it ends around **27 August 2027**.
 
-- The icon live on 3.3.1 is 1254 × 1254 and 1.6 MB. It can't be re-uploaded, so any
-  compliant icon counts as a change.
-- Three changes were already used in August and September 2026, so the quota is full until
-  the oldest one expires, around 27 August 2027. Marketplace support declined an exception.
-- `assets/Small_Logo.png` on `main` is the compliant 256 × 256 PNG. Don't change it again:
-  every new file uses up the quota.
+#### The rules
 
-Until then, releases ship as a `.vsix` attached to a GitHub release (for example
-[v3.4.0](https://github.com/SK-Consulting-S-A/skc-bc-vscode-tools/releases/tag/v3.4.0)).
-Build it the way CI does (a `git archive` of HEAD with `vscode:prepublish` removed), so the
-package matches `main` exactly. Publishing a GitHub release also starts the publish workflow;
-cancel that run, because it can only fail on the icon quota.
+Since 2 October 2026 the Marketplace enforces new icon protections
+([microsoft/vsmarketplace#2216](https://github.com/microsoft/vsmarketplace/discussions/2216)):
+
+- the icon must be PNG, JPEG, BMP or ICO, 1 MB at most and 1024 × 1024 at most;
+- after the first two months, an extension's icon can change at most 3 times per rolling year;
+- re-uploading the same icon does not count as a change.
+
+#### Why this extension is blocked
+
+- The icon live on 3.3.1 was accepted before the rules existed. It is 1254 × 1254 and
+  1.6 MB, so it now fails the size check and can't be re-uploaded.
+- Any icon that passes the check is a different file, so it counts as a change.
+- The 3 changes of the rolling year were all used before the rules were announced:
+
+  | Icon | Commit | First published in |
+  |---|---|---|
+  | 512 × 512 | `d480dc1` (27 Aug 2026) | 2.4.2 |
+  | 256 × 256 | `b40e6c3` (28 Aug 2026) | 3.0.15 |
+  | 1254 × 1254, 1.6 MB | `888eb4b` (19 Sep 2026) | 3.0.16 |
+
+  The oldest change expires from the rolling year around 27 August 2027.
+
+#### What has been tried
+
+| Date | Action | Result |
+|---|---|---|
+| 22 Nov 2026 | Publish 3.4.0 with the live 1254 × 1254 icon | Rejected: "The provided icon image exceeds the maximum allowed file size of 1024 KB." |
+| 22 Nov 2026 | Lossless recompression of the live icon | Smallest result 1.5 MB, still over the limit |
+| 22 Nov 2026 | Publish with the same artwork resized to 256 × 256 (92 KB, #100) | Rejected: "The extension icon can only be changed 3 times during a rolling one-year period." |
+| 22–23 Nov 2026 | Asked Marketplace support (vsmarketplace@microsoft.com) for one more change | Pointed to #2216, then declined an exception |
+| 23 Nov 2026 | Asked support to escalate to the product team, since the rules leave no compliant path | Support asked us to retry on 26 Nov |
+| 26 Nov 2026 | Retried the publish | Still rejected by the quota |
+
+Other publishers hit the same problem, for example
+[microsoft/vsmarketplace#2277](https://github.com/microsoft/vsmarketplace/issues/2277)
+(also a 1254 × 1254 live icon).
+
+Re-publishing one of the older icons was ruled out: they are older, visibly different
+artwork, and the Marketplace most likely counts them as a change too.
+
+#### Rules while the block lasts
+
+- **Don't change `assets/Small_Logo.png`.** It is the compliant 256 × 256 PNG (92 KB) that will
+  be published once the block ends. Every new file uses up a change in the quota.
+- Don't run the publish workflow expecting it to succeed. It fails before anything is
+  uploaded, so a failed run is harmless, but it tells you nothing new.
+- Don't work around the block by publishing under a new extension ID unless the
+  maintainers decide to. Install counts and reviews would start from zero, and every
+  user would have to switch once.
+
+#### Releasing while blocked
+
+1. Merge the release changes to `main` (version bump in `package.json` and
+   `package-lock.json`, CHANGELOG and NEWS) through a reviewed PR.
+2. Build the VSIX the same way CI does: a `git archive` of `HEAD`, with
+   `vscode:prepublish` removed, so the content sync doesn't change the package:
+
+   ```bash
+   cd SKC_VSCode_Extension
+   npm ci && npm run check:publishable && npm run build
+   pkg="$(mktemp -d)"
+   git -C .. archive HEAD SKC_VSCode_Extension | tar -x --strip-components=1 -C "$pkg"
+   rm -rf "$pkg/out" && cp -R out "$pkg/out"
+   node -e "const f=process.argv[1],j=require(f);delete j.scripts['vscode:prepublish'];require('fs').writeFileSync(f,JSON.stringify(j,null,2)+'\n')" "$pkg/package.json"
+   (cd "$pkg" && "$OLDPWD/node_modules/.bin/vsce" package --no-dependencies --out "$OLDPWD/skc-vs-tools-<version>.vsix")
+   ```
+
+3. Tag the merged commit, push the tag, and create the release with the `.vsix` attached:
+
+   ```bash
+   git tag v<version> && git push origin v<version>
+   gh release create v<version> skc-vs-tools-<version>.vsix --verify-tag --latest \
+     --title "SKC Workstation Tools <version>" --notes "..."
+   ```
+
+   Put the SHA-256 of the `.vsix` and the install steps in the release notes.
+4. Publishing the release starts the publish workflow (`release: published`). Cancel
+   that run (`gh run cancel <id>`), because it can only fail on the icon quota.
+
+Users install with **Extensions → … → Install from VSIX…** or
+`code --install-extension skc-vs-tools-<version>.vsix`. VS Code keeps the newer local
+version, because it is newer than the Marketplace's 3.3.1.
+
+#### When the block ends
+
+1. Run the publish workflow with **Current version**. It publishes the version on `main`
+   with the 256 × 256 icon. That icon change uses one slot of the new year's quota.
+2. Check that the version is listed on the Marketplace and that the listing is still
+   **Public**.
+3. Remove this section and the note at the top of `README.md`.
 
 ### The publish gate
 

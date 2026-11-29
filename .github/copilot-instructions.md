@@ -102,3 +102,4 @@ skills do.
 
 - **VSCode extension**: Publisher ID `SKConsultingSA`. Public Marketplace listing: `SKConsultingSA.skc-vs-tools`. Keep visibility Public. PAT in `.publish-token` (gitignored) or `VSCE_PAT` env var.
 - See `SKC_VSCode_Extension/PUBLISHING.md`.
+- **Marketplace updates are blocked by the icon quota** (3 icon changes per rolling year, 1 MB / 1024 × 1024 limit) until about August 2027. Never change `SKC_VSCode_Extension/assets/Small_Logo.png`. Releases ship as a `.vsix` on GitHub releases; see "Known issue" in `PUBLISHING.md`.
