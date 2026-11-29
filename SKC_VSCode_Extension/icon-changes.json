@@ -1,0 +1,65 @@
+{
+  "_comment": "Counter for Marketplace icon changes of SKConsultingSA.skc-vs-tools. The publish gate (scripts/check-publishable.js) reads it. Every icon file that has ever been published, or is waiting to be published, gets one entry. See PUBLISHING.md, section 'Changing the Marketplace icon'.",
+  "firstPublished": "2025-12-10",
+  "rules": {
+    "source": "https://github.com/microsoft/vsmarketplace/discussions/2216",
+    "maxBytes": 1048576,
+    "maxDimension": 1024,
+    "maxChangesFirstTwoMonths": 5,
+    "maxChangesPerRollingYear": 3
+  },
+  "changes": [
+    {
+      "status": "published",
+      "publishedOn": "2025-12-18",
+      "version": "1.1.1",
+      "commit": "92c9602",
+      "width": 310,
+      "height": 310,
+      "bytes": 19037,
+      "sha256": "0dc72b9f0e1065b65a4e0b159b08bc4bb5dcb46ec6ede1d9e338906cb68d7a17",
+      "note": "GIF replaced by PNG. Within the first two months, so outside the rolling-year quota."
+    },
+    {
+      "status": "published",
+      "publishedOn": "2026-08-27",
+      "version": "2.4.2",
+      "commit": "d480dc1",
+      "width": 512,
+      "height": 512,
+      "bytes": 258574,
+      "sha256": "e96281d476a223fbb728d61c597f195dc453721bd82edb15e7b9aae5dfb00520"
+    },
+    {
+      "status": "published",
+      "publishedOn": "2026-09-15",
+      "version": "3.0.15",
+      "commit": "b40e6c3",
+      "width": 256,
+      "height": 256,
+      "bytes": 93321,
+      "sha256": "0f2a9246ec5c95080268c3c3c19a4b670d90d0330e969d8bf0a552bb0408143f",
+      "note": "Final SK agent mark."
+    },
+    {
+      "status": "published",
+      "publishedOn": "2026-09-19",
+      "version": "3.0.16",
+      "commit": "888eb4b",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1608284,
+      "sha256": "74707440fa053e8474e930befffca4e525a682a4920dacb771107a60851c9c90",
+      "note": "Live on 3.3.1. Breaks the 1 MB and 1024 x 1024 limits introduced in October 2026, so it can no longer be uploaded."
+    },
+    {
+      "status": "pending",
+      "commit": "03558c8",
+      "width": 256,
+      "height": 256,
+      "bytes": 92326,
+      "sha256": "f64f7dcdb827b18a01963a29030c25a33b9a1d154dbb12ab4e6cf51a99ea1c61",
+      "note": "The live 1254 x 1254 artwork resized. Rejected by the quota on 2026-11-22 and 2026-11-26; waiting for Marketplace support."
+    }
+  ]
+}
