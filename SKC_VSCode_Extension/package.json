@@ -2,7 +2,7 @@
   "name": "skc-vs-tools",
   "displayName": "SKC Workstation Tools",
   "description": "SKC workstation setup for Business Central AL, Web/Python, and Power Platform in a single profile, with Copilot agents, chat forking, MCP presets, XLF translation, and productivity themes.",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "publisher": "SKConsultingSA",
   "author": {
     "name": "SK Consulting S.A.",
@@ -55,9 +55,13 @@
     "workspaceContains:**/*.pcfproj",
     "workspaceContains:**/power.config.json",
     "workspaceContains:**/powerpages.config.json",
-    "workspaceContains:**/*.tmdl",
-    "onChatParticipant:skc.harold"
+    "workspaceContains:**/*.tmdl"
   ],
+  "capabilities": {
+    "agentsWindow": {
+      "supported": true
+    }
+  },
   "main": "./out/extension.js",
   "icon": "assets/Small_Logo.png",
   "contributes": {
@@ -94,6 +98,18 @@
       {
         "command": "skc.applyPresets",
         "title": "SKC: Apply Presets"
+      },
+      {
+        "command": "skc.configureCopilotCli",
+        "title": "SKC: Configure GitHub Copilot CLI"
+      },
+      {
+        "command": "skc.startCopilotCliBridge",
+        "title": "SKC: Start Copilot CLI Tool Bridge"
+      },
+      {
+        "command": "skc.stopCopilotCliBridge",
+        "title": "SKC: Stop Copilot CLI Tool Bridge"
       },
       {
         "command": "skc.installSkills",
@@ -266,29 +282,6 @@
         }
       }
     ],
-    "chatParticipants": [
-      {
-        "id": "skc.harold",
-        "name": "harold",
-        "fullName": "Harold",
-        "description": "Ask Harold how Business Central works. Try: how do I post a sales invoice?",
-        "isSticky": true,
-        "commands": [
-          {
-            "name": "docs",
-            "description": "Search Microsoft Learn for Business Central"
-          },
-          {
-            "name": "object",
-            "description": "Look up a table, page, or codeunit"
-          },
-          {
-            "name": "how",
-            "description": "Explain a Business Central process in plain language"
-          }
-        ]
-      }
-    ],
     "chatSkills": [
       {
         "path": "./skills/bc-orchestration/SKILL.md"
@@ -343,6 +336,11 @@
           "type": "boolean",
           "default": true,
           "description": "When applying presets, write MCP servers directly to the VS Code user mcp.json file (e.g. %APPDATA%\\Code - Insiders\\User\\mcp.json). This uses the VS Code object format (server name as key, no id field) and migrates any old numeric-key entries created by previous versions. Disable if you manage that file yourself."
+        },
+        "skc.writeCopilotCliMcpFile": {
+          "type": "boolean",
+          "default": true,
+          "description": "When applying presets, also configure GitHub Copilot CLI MCP servers in ~/.copilot/mcp-config.json (or COPILOT_HOME). Existing CLI entries are preserved. VS Code input and environment references become CLI environment-variable references; set those variables before starting copilot. Disable if you manage CLI configuration yourself."
         },
         "skc.extensionsFilePath": {
           "type": "string",
@@ -428,7 +426,7 @@
     "watch": "node scripts/build.js --watch",
     "typecheck": "tsc --noEmit",
     "lint": "set ESLINT_USE_FLAT_CONFIG=false&& eslint src --ext ts",
-    "test": "node scripts/test-xlf-status.js"
+    "test": "node scripts/test-xlf-status.js && node scripts/test-copilot-cli.js && node scripts/test-sync-bcquality.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
@@ -439,9 +437,9 @@
     "@types/vscode": "^1.90.0",
     "@typescript-eslint/eslint-plugin": "^8.54.0",
     "@typescript-eslint/parser": "^8.54.0",
-    "@vscode/vsce": "^3.9.2",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.1",
-    "eslint": "^9.39.2",
-    "typescript": "^5.9.3"
+    "eslint": "^10.15.0",
+    "typescript": "^7.0.2"
   }
 }
