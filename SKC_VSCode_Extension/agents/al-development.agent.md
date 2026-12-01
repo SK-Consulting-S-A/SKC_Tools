@@ -177,11 +177,10 @@ Code analysis uses Microsoft's built-in analyzers only:
 
 AppSourceCop / PerTenantExtensionCop belong in the project workspace when the app type requires them. Treat CodeCop and UICop violations with the same zero-tolerance policy. Do not add BusinessCentral.LinterCop or ALCops.
 
-### Object ID Ninja (`anzwdev.obj-id-ninja`)
+### Object IDs
 
-- Object IDs are managed by a shared pool backend at `objectninja-backend.azurewebsites.net`.
-- **Never manually pick an object ID**. Always tell developers to use Object ID Ninja: `Ctrl+Shift+P` → **AL Object ID Ninja: Assign object ID**.
-- This prevents ID conflicts across team members working in parallel.
+- Take each new object ID from the app's `app.json` `idRanges`: the lowest number in the range that no existing object of the same type in the app uses (scan the app's `.al` files). Test objects use the test app's range.
+- Do not use Object ID Ninja, `.objidconfig` or any external object ID pool or service.
 
 ---
 
