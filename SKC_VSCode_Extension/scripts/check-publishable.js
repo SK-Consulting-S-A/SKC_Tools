@@ -195,6 +195,72 @@ function checkEnvSuppliedPatterns() {
     }
 }
 
+function checkIconQuota() {
+    const crypto = require("crypto");
+    const logPath = path.join(extensionRoot, "icon-changes.json");
+    const pkg = JSON.parse(fs.readFileSync(path.join(extensionRoot, "package.json"), "utf8"));
+    if (!pkg.icon) return;
+    const iconPath = path.join(extensionRoot, pkg.icon);
+    if (!fs.existsSync(logPath)) {
+        failures.push("icon-changes.json is missing. It is the counter for Marketplace icon changes; see PUBLISHING.md.");
+        return;
+    }
+    const log = JSON.parse(fs.readFileSync(logPath, "utf8"));
+    const rules = log.rules;
+    const icon = fs.readFileSync(iconPath);
+    const sha256 = crypto.createHash("sha256").update(icon).digest("hex");
+
+    const isPng = icon.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+    const isJpeg = icon[0] === 0xff && icon[1] === 0xd8 && icon[2] === 0xff;
+    const isBmp = icon[0] === 0x42 && icon[1] === 0x4d;
+    const isIco = icon.subarray(0, 4).equals(Buffer.from([0x00, 0x00, 0x01, 0x00]));
+    if (!isPng && !isJpeg && !isBmp && !isIco) {
+        failures.push(`${pkg.icon} must be PNG, JPEG, BMP or ICO. The Marketplace rejects SVG and GIF icons.`);
+    }
+    if (icon.length > rules.maxBytes) {
+        failures.push(`${pkg.icon} is ${icon.length} bytes; the Marketplace limit is ${rules.maxBytes}.`);
+    }
+    if (isPng) {
+        const width = icon.readUInt32BE(16);
+        const height = icon.readUInt32BE(20);
+        if (width > rules.maxDimension || height > rules.maxDimension) {
+            failures.push(`${pkg.icon} is ${width} x ${height}; the Marketplace limit is ${rules.maxDimension} x ${rules.maxDimension}.`);
+        }
+    }
+
+    const entry = log.changes.find((change) => change.sha256 === sha256);
+    if (!entry) {
+        failures.push(
+            `${pkg.icon} changed (sha256 ${sha256}) but icon-changes.json has no entry for it. ` +
+            `Every new icon file uses one of ${rules.maxChangesPerRollingYear} Marketplace icon changes per rolling year. ` +
+            `Check the counter and add a "pending" entry first; see PUBLISHING.md, "Changing the Marketplace icon".`
+        );
+        return;
+    }
+
+    const day = 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    const graceEnd = new Date(log.firstPublished).getTime() + 61 * day;
+    const counted = log.changes
+        .filter((change) => change.status === "published" && change.publishedOn)
+        .map((change) => new Date(change.publishedOn).getTime())
+        .filter((time) => time > graceEnd && time > now - 365 * day)
+        .sort((a, b) => a - b);
+    const used = counted.length;
+    const max = rules.maxChangesPerRollingYear;
+    const nextFree = used >= max ? new Date(counted[used - max] + 365 * day).toISOString().slice(0, 10) : "now";
+    console.log(
+        `[SKC] Marketplace icon changes in the rolling year: ${used}/${max}` +
+        (used >= max ? ` (next slot frees on ${nextFree}).` : ".")
+    );
+    if (entry.status === "pending" && used >= max) {
+        console.warn(
+            `[SKC] Warning: ${pkg.icon} is a pending icon change and the quota is full. ` +
+            `The Marketplace will reject publishing until ${nextFree}, unless Marketplace support grants an extra change.`
+        );
+    }
+}
+
 function walk(dir, out) {
     if (!fs.existsSync(dir)) return;
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -212,6 +278,7 @@ checkAllowlists();
 checkNoHomeFolderSync();
 checkPresetSettings();
 checkEnvSuppliedPatterns();
+checkIconQuota();
 
 if (failures.length > 0) {
     console.error("[SKC] Refusing to package or publish. This extension is public.\n");

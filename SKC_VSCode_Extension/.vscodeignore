@@ -11,5 +11,6 @@ eslint.config.mjs
 .publish-token
 scripts/publish.js
 scripts/build.js
+icon-changes.json
 !skills/**
 
