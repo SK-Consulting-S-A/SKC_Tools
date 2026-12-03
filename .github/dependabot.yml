@@ -56,6 +56,12 @@ updates:
     labels:
       - dependencies
       - javascript
+    # @typescript-eslint supports TypeScript < 6.1 only; TypeScript 7 broke `npm ci` on main (#104).
+    # Remove this once @typescript-eslint's peer range includes the next TypeScript major.
+    ignore:
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
     groups:
       extension-security-updates:
         applies-to: security-updates
