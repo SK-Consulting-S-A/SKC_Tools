@@ -1,6 +1,10 @@
 # 📰 SKC Workstation Tools - What's New
 
-## Version 3.4.0 - Latest Release
+## Version 3.4.1 - Latest Release
+
+**SKC: Apply Presets** no longer writes Object ID Ninja settings. Behind the scenes, the extension's build tooling was updated.
+
+## Version 3.4.0
 
 ### SKC themes in the Agents window
 

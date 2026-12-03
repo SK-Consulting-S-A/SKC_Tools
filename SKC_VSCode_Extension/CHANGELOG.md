@@ -2,6 +2,16 @@
 
 All notable changes to the "SKC Workstation Tools" extension will be documented in this file.
 
+## [3.4.1] - 2026-12-03
+
+### Removed
+
+- Object ID Ninja settings (`objectIdNinja.*`) from the presets, and its section from the AL development agent.
+
+### Fixed
+
+- The extension build after the major dev-dependency update: TypeScript is back on 5.9 (TypeScript 7 isn't supported by the lint tooling yet), and the ESLint configuration moved to `eslint.config.mjs` for ESLint 10.
+
 ## [3.4.0] - 2026-11-22
 
 ### Added
