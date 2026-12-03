@@ -248,7 +248,7 @@ function checkIconQuota() {
         .sort((a, b) => a - b);
     const used = counted.length;
     const max = rules.maxChangesPerRollingYear;
-    const nextFree = used > 0 ? new Date(counted[0] + 365 * day).toISOString().slice(0, 10) : "now";
+    const nextFree = used >= max ? new Date(counted[used - max] + 365 * day).toISOString().slice(0, 10) : "now";
     console.log(
         `[SKC] Marketplace icon changes in the rolling year: ${used}/${max}` +
         (used >= max ? ` (next slot frees on ${nextFree}).` : ".")

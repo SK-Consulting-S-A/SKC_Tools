@@ -4,8 +4,6 @@ SKC workstation setup for Business Central AL, Web/Python, and Power Platform, f
 
 Install from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=SKConsultingSA.skc-vs-tools) (`ext install SKConsultingSA.skc-vs-tools`). Source: [skc-bc-vscode-tools](https://github.com/SK-Consulting-S-A/skc-bc-vscode-tools).
 
-> **The Marketplace has 3.3.1, not the latest version.** A Marketplace icon rule blocks updates to this listing (see [PUBLISHING.md](PUBLISHING.md#marketplace-icon-rules-change-counter-and-the-current-block)). Version 3.4.0 and later are on [GitHub releases](https://github.com/SK-Consulting-S-A/skc-bc-vscode-tools/releases): download the `.vsix` and use **Extensions → … → Install from VSIX…**, or run `code --install-extension skc-vs-tools-<version>.vsix`.
-
 ## What you get
 
 - **Fork Copilot Chat** — focus any earlier request or response, then run **SKC: Fork Copilot Chat at Focused Message** to continue in a separate native chat session.

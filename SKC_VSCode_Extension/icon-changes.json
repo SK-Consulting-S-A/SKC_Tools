@@ -53,13 +53,15 @@
       "note": "Live on 3.3.1. Breaks the 1 MB and 1024 x 1024 limits introduced in October 2026, so it can no longer be uploaded."
     },
     {
-      "status": "pending",
+      "status": "published",
+      "publishedOn": "2026-12-03",
+      "version": "3.4.0",
       "commit": "03558c8",
       "width": 256,
       "height": 256,
       "bytes": 92326,
       "sha256": "f64f7dcdb827b18a01963a29030c25a33b9a1d154dbb12ab4e6cf51a99ea1c61",
-      "note": "The live 1254 x 1254 artwork resized. Rejected by the quota on 2026-11-22 and 2026-11-26; waiting for Marketplace support."
+      "note": "The live 1254 x 1254 artwork resized. Rejected by the quota on 2026-11-22 and 2026-11-26; published after Marketplace support granted an extra change. It counts as a change in the rolling year."
     }
   ]
 }
