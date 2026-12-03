@@ -2,6 +2,7 @@ out/test/**
 src/**
 tsconfig.json
 .eslintrc.json
+eslint.config.mjs
 .gitignore
 .vscode/**
 **/.DS_Store

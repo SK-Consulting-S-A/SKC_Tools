@@ -425,7 +425,7 @@
     "publish:prerelease": "npm run compile && node scripts/publish.js --pre-release",
     "watch": "node scripts/build.js --watch",
     "typecheck": "tsc --noEmit",
-    "lint": "set ESLINT_USE_FLAT_CONFIG=false&& eslint src --ext ts",
+    "lint": "eslint src",
     "test": "node scripts/test-xlf-status.js && node scripts/test-copilot-cli.js && node scripts/test-sync-bcquality.js"
   },
   "dependencies": {
@@ -433,6 +433,7 @@
     "fast-xml-parser": "^5.11.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^26.3.0",
     "@types/vscode": "^1.90.0",
     "@typescript-eslint/eslint-plugin": "^8.54.0",
@@ -440,6 +441,6 @@
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.1",
     "eslint": "^10.15.0",
-    "typescript": "^7.0.2"
+    "typescript": "^5.9.3"
   }
 }
